@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { Trial, TrialDataset, SourceRegistry } from './data/types'
 import { validateDataset, validateSources } from './data/validate'
 import { DemographicTables } from './DemographicTables'
@@ -6,6 +6,7 @@ import { DEFAULT_RANKING_WEIGHTS, isCompletenessAvailable, normalizeWeights, ran
 
 /** Results are shown in pages so typing stays responsive with ~1,000 studies. */
 const PAGE_SIZE = 50
+const COMPARISON_LIMIT = 3
 
 type LoadedData = { dataset: TrialDataset; registry: SourceRegistry }
 type LoadState = { kind: 'loading' } | { kind: 'error' } | ({ kind: 'ready' } & LoadedData)
@@ -24,7 +25,20 @@ function Citations({ ids }: { ids: string[] }) {
   return <span className="citation-links">{ids.map(id => <a key={id} href={`#source-${id}`}>{id}</a>)}</span>
 }
 
-const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeutral }: { study: Trial; index: number; ranking: RankingResult; baselineIsNeutral: boolean }) {
+function StudyFacts({ study }: { study: Trial }) {
+  return <dl className="study-facts">
+    <div><dt>Study type</dt><dd>Interventional</dd></div>
+    <div><dt>Completion</dt><dd>{study.completionDate ? displayDate(study.completionDate.value) : 'Not available'}</dd></div>
+    <div><dt>Enrollment{study.enrollmentType ? ` (${study.enrollmentType.toLowerCase()})` : ''}</dt><dd>{study.enrollment === null ? 'Not available' : study.enrollment.toLocaleString('en-US')}</dd></div>
+    <div><dt>U.S. study site</dt><dd>{[study.usLocation.facility, study.usLocation.city, study.usLocation.state, study.usLocation.country].filter(Boolean).join(', ')}</dd></div>
+  </dl>
+}
+
+function baselineLabel(neutral: boolean) {
+  return neutral ? 'Neutral ID-order baseline' : 'Relevance-only baseline'
+}
+
+const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeutral, selected, comparisonFull, onToggle }: { study: Trial; index: number; ranking: RankingResult; baselineIsNeutral: boolean; selected: boolean; comparisonFull: boolean; onToggle: (id: string) => void }) {
   // Details render only once opened, so long lists stay fast.
   
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -51,7 +65,7 @@ const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeu
       <section className="ranking-breakdown" aria-label={`Ranking explanation for ${study.nctId}`}>
         
         <div className="ranking-score"><span className="ranking-score-label">Weighted score</span><strong>{displayedScore.toFixed(1)}</strong><span className="ranking-score-out-of">/ 100</span></div>        
-        <div className="ranking-position"><strong>Rank #{index + 1}</strong><span>{baselineIsNeutral ? `Neutral ID-order baseline: #${ranking.baselineRank}` : `Relevance-only baseline: #${ranking.baselineRank}`}</span><span>{ranking.baselineRank === index + 1 ? 'No position change' : ranking.baselineRank > index + 1 ? `Moved up ${ranking.baselineRank - index - 1} ${ranking.baselineRank - index - 1 === 1 ? 'place' : 'places'}` : `Moved down ${index + 1 - ranking.baselineRank} ${index + 1 - ranking.baselineRank === 1 ? 'place' : 'places'}`}</span></div>
+        <div className="ranking-position"><strong>Rank #{index + 1}</strong><span>{`${baselineLabel(baselineIsNeutral)}: #${ranking.baselineRank}`}</span><span>{ranking.baselineRank === index + 1 ? 'No position change' : ranking.baselineRank > index + 1 ? `Moved up ${ranking.baselineRank - index - 1} ${ranking.baselineRank - index - 1 === 1 ? 'place' : 'places'}` : `Moved down ${index + 1 - ranking.baselineRank} ${index + 1 - ranking.baselineRank === 1 ? 'place' : 'places'}`}</span></div>
         <div className="ranking-components">
           <div><span>Relevance</span><strong>{(ranking.components.relevance * 100).toFixed(0)}%</strong><small>{(ranking.contributions.relevance * 100).toFixed(1)} points · {(ranking.normalizedWeights.relevance * 100).toFixed(0)}% weight</small></div>
           <div><span>Recency</span><strong>{(ranking.components.recency * 100).toFixed(0)}%</strong><small>{(ranking.contributions.recency * 100).toFixed(1)} points · {(ranking.normalizedWeights.recency * 100).toFixed(0)}% weight</small></div>
@@ -59,13 +73,13 @@ const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeu
         </div>
         <details className="ranking-reasons"><summary>Why this study received this score</summary><ul><li>{ranking.reasons.relevance}</li><li>{ranking.reasons.recency}</li><li>{ranking.reasons.completeness}</li></ul><p className="small-note">The displayed total is the sum of the rounded weighted contributions. Studies are ranked using full-precision scores. This is an educational ranking rule, not a validated measure of trial quality.</p></details>
       </section>
-      <dl className="study-facts">
-        <div><dt>Study type</dt><dd>Interventional</dd></div>
-        <div><dt>Completion</dt><dd>{study.completionDate ? displayDate(study.completionDate.value) : 'Not available'}</dd></div>
-        <div><dt>Enrollment{study.enrollmentType ? ` (${study.enrollmentType.toLowerCase()})` : ''}</dt><dd>{study.enrollment === null ? 'Not available' : study.enrollment.toLocaleString('en-US')}</dd></div>
-        <div><dt>U.S. study site</dt><dd>At least one U.S. site</dd></div>
-      </dl>
-      <div className="study-actions"><a className="source-link" href={study.sourceUrl}>Original trial record <span aria-hidden="true">↗</span><span className="sr-only"> for {study.nctId} on ClinicalTrials.gov</span></a></div>
+      <StudyFacts study={study} />
+      <div className="study-actions">
+        <button type="button" className="comparison-button" aria-pressed={selected} aria-disabled={comparisonFull && !selected}
+          onClick={() => onToggle(study.nctId)}>Compare<span className="sr-only"> study {study.nctId}</span></button>
+        {selected && <a href="#comparison-title">View comparison<span className="sr-only"> including {study.nctId}</span></a>}
+        <a className="source-link" href={study.sourceUrl}>Original trial record <span aria-hidden="true">↗</span><span className="sr-only"> for {study.nctId} on ClinicalTrials.gov</span></a>
+      </div>
       <details className="study-details" onToggle={event => setDetailsOpen(event.currentTarget.open)}>
         <summary>Study details and sources</summary>
         {detailsOpen && <div className="detail-content">
@@ -74,7 +88,7 @@ const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeu
           <h4>Listed U.S. study site</h4><p>{[study.usLocation.facility, study.usLocation.city, study.usLocation.state, study.usLocation.country].filter(Boolean).join(', ')}. <Citations ids={study.usLocation.sourceIds} /></p>
           <p className="small-note">A listed U.S. site does not show where every participant lived. Enrollment is the number listed for the whole study and may differ from the population used in a demographic analysis.</p>
           <h4>Participant demographic data</h4>
-          <p className="small-note">Values come from the study’s posted baseline characteristics, exactly as labeled. Each column is one study group; the Total column covers all groups, so do not add it to the others. “Number analyzed” shows “Not available” when the count could not be confirmed from the posted data. “Not reported” means the posted results include no measure with that label. Eligibility criteria describe who could join a study, not who actually participated.</p>
+          <p className="small-note">Values come from the study’s posted baseline characteristics, exactly as labeled. Each column is one study group; the Total column covers all groups, so do not add it to the others. “Number analyzed” shows “Not available” when the count could not be confirmed from the posted data. “Not reported” means the field has no usable value describing participants in the posted results. Eligibility criteria describe who could join a study, not who actually participated.</p>
           <DemographicTables demographics={study.demographics} renderCitations={ids => <Citations ids={ids} />} />
           <p className="small-note">Study sources: <Citations ids={study.sourceIds} /></p>
         </div>}
@@ -85,7 +99,7 @@ const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeu
 
 /** Memoized so the ~1,000 citations are not re-rendered on every keystroke. */
 const SourceList = memo(function SourceList({ registry }: { registry: SourceRegistry }) {
-  return <ol className="source-list">{registry.sources.map(source => <li id={`source-${source.id}`} key={source.id}><span className="source-id">{source.id}</span><div><h3><a href={source.url}>{source.title} <span aria-hidden="true">↗</span></a></h3><p>{source.author}{source.publicationDate ? ` · ${displayDate(source.publicationDate)}` : ''}</p><p>{source.supports.join(' ')}</p><small>Accessed {displayDate(source.accessedDate)}</small></div></li>)}</ol>
+  return <ol className="source-list">{[...registry.sources].sort((a, b) => Number(/^ctgov-nct/.test(a.id)) - Number(/^ctgov-nct/.test(b.id))).map(source => <li id={`source-${source.id}`} key={source.id}><span className="source-id">{source.id}</span><div><h3><a href={source.url}>{source.title} <span aria-hidden="true">↗</span></a></h3><p>{source.author}{source.publicationDate ? ` · ${displayDate(source.publicationDate)}` : ''}</p><p>{source.supports.join(' ')}</p><small>Accessed {displayDate(source.accessedDate)}</small></div></li>)}</ol>
 })
 
 export default function App() {
@@ -94,6 +108,14 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [weights, setWeights] = useState<RankingWeights>(DEFAULT_RANKING_WEIGHTS)
   const [showWeightResetNotice, setShowWeightResetNotice] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const comparisonHeading = useRef<HTMLHeadingElement>(null)
+  const toggleComparison = useCallback((id: string) => {
+    setSelectedIds(ids => {
+      if (ids.includes(id)) return ids.filter(selectedId => selectedId !== id)
+      return ids.length < COMPARISON_LIMIT ? [...ids, id] : ids
+    })
+  }, [])
   const searchInput = useRef<HTMLInputElement>(null)
   function clearSearch() {
     setQuery('')
@@ -142,10 +164,14 @@ export default function App() {
   const studies = useMemo(() => dataset ? rankStudies(dataset.studies, deferredQuery, dataset.snapshotDate, weights) : [], [dataset, deferredQuery, weights])
   const visibleStudies = studies.slice(0, visibleCount)
   const baselineIsNeutral = !deferredQuery.trim()
+  const comparedStudies = selectedIds.flatMap(id => {
+    const study = dataset?.studies.find(candidate => candidate.nctId === id)
+    return study ? [study] : []
+  })
 
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header"><a className="brand" href="#"><span className="brand-mark" aria-hidden="true">w</span><span>Who Was Studied?<small>TYPE 2 DIABETES RESEARCH</small></span></a><nav aria-label="Main navigation"><a href="#browse">Browse studies</a><a href="#about">About the sample</a><a href="#sources">Sources</a></nav></header>
+    <header className="site-header"><a className="brand" href="#"><span className="brand-mark" aria-hidden="true">w</span><span>Who Was Studied?<small>TYPE 2 DIABETES RESEARCH</small></span></a><nav aria-label="Main navigation"><a href="#browse">Browse studies</a><a href="#about">Methodology</a><a href="#sources">Sources</a></nav></header>
     <main id="main">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy"><p className="eyebrow"><span aria-hidden="true" /> Clinical trial browser</p><h1 id="hero-title">Explore type 2<br />diabetes trials.</h1><p className="hero-description">Browse completed trials with posted results and a listed U.S. study site. Each record links to ClinicalTrials.gov.</p><a className="primary-button" href="#browse">Browse studies <span aria-hidden="true">↓</span></a></div>
@@ -156,7 +182,7 @@ export default function App() {
 
       <section id="browse" className="browse-section" aria-labelledby="browse-title">
         <div className="section-heading"><div><h2 id="browse-title">Browse studies</h2></div>{dataset && <a className="download-link" href={dataUrl('trials.json')} download={`who-was-studied-${dataset.snapshotDate}.json`}>Download study data <span aria-hidden="true">↓</span><small>JSON · {dataset.snapshotDate}</small></a>}</div>
-        <div className="search-panel"><label htmlFor="study-search">Search this sample</label><div className="search-row"><span className="search-icon" aria-hidden="true">⌕</span><input ref={searchInput} id="study-search" type="search" placeholder="Try empagliflozin or cardiovascular" value={query} onChange={event => setQuery(event.target.value)} aria-describedby="search-help" disabled={state.kind !== 'ready'} />{query && <button className="clear-button" onClick={clearSearch}>Clear<span className="sr-only"> search</span></button>}</div><p id="search-help">Matches words that start with what you type (for example, “metfor” finds “metformin”) in titles, summaries, conditions, or interventions. Capitalization and punctuation do not matter. Results use the adjustable ranking priorities below.</p></div>
+        <div className="search-panel"><label htmlFor="study-search">Search studies</label><div className="search-row"><span className="search-icon" aria-hidden="true">⌕</span><input ref={searchInput} id="study-search" type="search" placeholder="Try empagliflozin or cardiovascular" value={query} onChange={event => setQuery(event.target.value)} aria-describedby="search-help" disabled={state.kind !== 'ready'} />{query && <button className="clear-button" onClick={clearSearch}>Clear<span className="sr-only"> search</span></button>}</div><p id="search-help">Matches words that start with what you type (for example, “metfor” finds “metformin”) in titles, summaries, conditions, or interventions. Capitalization and punctuation do not matter. Results use the adjustable ranking priorities below.</p></div>
         {state.kind === 'ready' && <section className="ranking-controls" aria-labelledby="ranking-controls-title">
           <div className="ranking-controls-heading"><div><p className="eyebrow">Personalize the order</p><h3 id="ranking-controls-title">What matters most to you?</h3><p>Adjust the relative importance of each factor. The active weights are normalized to add up to 100%.</p></div><button className="reset-ranking-button" type="button" onClick={resetRanking}>Reset priorities</button></div>
           <div className="weight-controls">
@@ -172,17 +198,53 @@ export default function App() {
         {state.kind === 'loading' && <div className="state-panel" role="status"><span className="loading-dot" aria-hidden="true" /><h3>Loading the study sample</h3><p>Loading study records and sources.</p></div>}
         {state.kind === 'error' && <div className="state-panel" role="alert"><h3>The sample could not be loaded</h3><p>The data may be unavailable or could not be verified. Please try again.</p><button className="primary-button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
         {state.kind === 'ready' && <>
-          <div className="results-bar"><p role="status" aria-live="polite"><strong>{studies.length}</strong> of {state.dataset.studies.length} studies{deferredQuery.trim() ? ` match “${deferredQuery}”` : ''}</p><span>WEIGHTED SCORE ↓</span></div>
+          <section className="comparison" aria-labelledby="comparison-title">
+            <h3 id="comparison-title" tabIndex={-1} ref={comparisonHeading}>Compare studies</h3>
+            <p role="status">{comparedStudies.length} of {COMPARISON_LIMIT} selected. {comparedStudies.length === COMPARISON_LIMIT ? 'Remove a study to add another.' : 'Use Compare on a result to add it here.'}</p>
+            {comparedStudies.length > 0 && <ul className="comparison-selection">
+              {comparedStudies.map(study => <li key={study.nctId}>
+                <span>{study.nctId} · {study.title}</span>
+                <button type="button" className="comparison-button" onClick={() => {
+                  comparisonHeading.current?.focus()
+                  toggleComparison(study.nctId)
+                }}>Remove<span className="sr-only"> {study.nctId}</span></button>
+              </li>)}
+            </ul>}
+            {comparedStudies.length >= 2 && <>
+              <p>Check the original categories, units, statistic types and populations before comparing values. Different groups or definitions can make a direct comparison misleading. Each table keeps its own denominator. Missing values and dashes indicate unavailable data. The tables are displayed separately and values are never pooled.</p>
+              <p>Ranks reflect the current search and priorities. They describe the order of these results and carry no judgment of scientific importance.</p>
+              <div className="comparison-grid">
+                {comparedStudies.map(study => {
+                  const index = studies.findIndex(result => result.study.nctId === study.nctId)
+                  const ranking = studies[index]
+                  return <article key={study.nctId} className="comparison-study" aria-labelledby={`compared-${study.nctId}`}>
+                    <h4 id={`compared-${study.nctId}`}>{study.title}</h4>
+                    <p><a href={study.sourceUrl}>Original trial record for {study.nctId}</a></p>
+                    {ranking ? <>
+                      <p><strong>Weighted rank #{index + 1}</strong> · {baselineLabel(baselineIsNeutral)}: #{ranking.baselineRank}</p>
+                      <details>
+                        <summary>Why this study received its score</summary>
+                        <ul><li>{ranking.reasons.relevance}</li><li>{ranking.reasons.recency}</li><li>{ranking.reasons.completeness}</li></ul>
+                      </details>
+                    </> : <p>Outside the current search results. This study remains in your comparison.</p>}
+                    <StudyFacts study={study} />
+                    <DemographicTables demographics={study.demographics} renderCitations={ids => <Citations ids={ids} />} />
+                  </article>
+                })}
+              </div>
+            </>}
+          </section>
+          <div className="results-bar"><p role="status" aria-live="polite"><strong>{studies.length}</strong> of {state.dataset.studies.length} studies{deferredQuery.trim() ? ` match “${deferredQuery}”` : ''}</p><a href="#comparison-title">Compare ({comparedStudies.length}) ↑</a></div>
           {state.dataset.studies.length === 0 ? <div className="state-panel"><h3>This snapshot has no studies</h3><p>The data loaded, but this sample contains no studies.</p></div> : studies.length === 0 ? <div className="state-panel"><h3>No matching studies</h3><p>Try another word or clear your search to browse the full sample.</p><button className="primary-button" onClick={clearSearch}>Show all studies</button></div> : <>
-            <div className="study-list">{visibleStudies.map((ranking, index) => <StudyCard key={ranking.study.nctId} study={ranking.study} index={index} ranking={ranking} baselineIsNeutral={baselineIsNeutral} />)}</div>
+            <div className="study-list">{visibleStudies.map((ranking, index) => <StudyCard key={ranking.study.nctId} study={ranking.study} index={index} ranking={ranking} baselineIsNeutral={baselineIsNeutral} selected={selectedIds.includes(ranking.study.nctId)} comparisonFull={selectedIds.length === COMPARISON_LIMIT} onToggle={toggleComparison} />)}</div>
             {studies.length > visibleStudies.length && <div className="show-more"><p>Showing {visibleStudies.length} of {studies.length}</p><button className="primary-button" onClick={() => setVisibleCount(count => count + PAGE_SIZE)}>Show {Math.min(PAGE_SIZE, studies.length - visibleStudies.length)} more</button></div>}
           </>}
         </>}
       </section>
 
-      <section id="about" className="about-section" aria-labelledby="about-title"><div><h2 id="about-title">About this sample</h2><p>We built this site for students, journalists, and community members who want to learn about diabetes research. You can check each study against its original registry record.</p>{dataset && <p className="snapshot-inline">Data snapshot: <time dateTime={dataset.snapshotDate}>{displayDate(dataset.snapshotDate)}</time>. Records may have changed since this date. Recency scores use this fixed snapshot date, not today's date.</p>}</div><div className="about-notes"><article><h3>How this sample was selected</h3><p>{dataset?.cohort.selectionMethod ?? 'A small convenience sample, checked directly against ClinicalTrials.gov records for this prototype.'}</p>{dataset && <ul>{dataset.cohort.inclusionRules.map(rule => <li key={rule}>{rule}</li>)}</ul>}<p>The records come from a dated copy of AACT, a public database of ClinicalTrials.gov records, and are rebuilt with a documented, repeatable process.</p></article><article><h3>Limits of the data</h3><p>These studies do not represent all diabetes research and cannot tell you which treatment is right for you. A listed U.S. site does not mean all participants were based in the United States.</p><p>Demographics are shown as each study labeled them. How much a study reports does not establish its quality, scientific validity, or suitability for a patient. We keep sex and gender separate, do not split combined race/ethnicity measures, and do not infer combinations of demographic groups.</p></article><article><h3>Planned features</h3><p>Adjustable ranking lets users change their priorities and see why the order changes. Study comparisons and evaluation will extend this experience. The ranking is an educational scoring rule, not a measure of clinical trial quality.</p></article></div></section>
+      <section id="about" className="about-section" aria-labelledby="about-title"><div><h2 id="about-title">Methodology and limitations</h2><p>We built this site for students, journalists, and community members who want to learn about diabetes research. You can check each study against its original registry record.</p>{dataset && <p className="snapshot-inline">Data snapshot: <time dateTime={dataset.snapshotDate}>{displayDate(dataset.snapshotDate)}</time>. Records may have changed since this date. Recency scores use this fixed snapshot date, not today's date.</p>}</div><div className="about-notes"><article><h3>How records were selected</h3><p>{dataset?.cohort.selectionMethod ?? 'Selection details are available when the dataset loads.'}</p>{dataset && <ul>{dataset.cohort.inclusionRules.map(rule => <li key={rule}>{rule}</li>)}</ul>}<p>The records come from a dated copy of AACT, a public database of ClinicalTrials.gov records, and are rebuilt with a documented, repeatable process. <Citations ids={['aact-overview', 'tasneem-2012-aact']} /></p></article><article><h3>Limits of the data</h3><p>These studies do not represent all diabetes research and cannot tell you which treatment is right for you. A listed U.S. site does not mean all participants were based in the United States.</p><p>Demographics are shown as each study labeled them. How much a study reports does not establish its quality, scientific validity, or suitability for a patient. We keep sex and gender separate, do not split combined race/ethnicity measures, and do not infer combinations of demographic groups. <Citations ids={['heidari-2016-sager', 'turner-2022-race-ethnicity-reporting']} /></p></article><article><h3>Understanding representation</h3><p>Trial eligibility can narrow who takes part, as the GRADE study illustrates. Research on enrollment in large diabetes trials also documents variation across racial and ethnic groups. Use the posted participant characteristics to understand who was studied in each record. <Citations ids={['grade-2019-baseline', 'diabetes-trials-2022-enrollment']} /></p></article><article><h3>Maintenance and archive</h3><p>The data snapshot date above records the last data update. The site serves a dated archive. Any future refresh requires a new source export, validation and team review.</p></article></div></section>
 
-      <section id="sources" className="sources-section" aria-labelledby="sources-title"><div className="section-heading"><div><h2 id="sources-title">Sources</h2></div>{state.kind === 'ready' && <a className="download-link" href={dataUrl('sources.json')} download="who-was-studied-sources.json">Download sources <span aria-hidden="true">↓</span></a>}</div><p className="section-intro">Each entry links to an original trial record or database documentation and explains which information it supports. Access dates show when we checked the source.</p>{state.kind === 'ready' ? <SourceList registry={state.registry} /> : <p className="small-note">{state.kind === 'error' ? 'The source registry could not be loaded. Use Try again above to reload the sample and sources.' : 'Sources will appear when the sample has loaded.'}</p>}</section>
+      <section id="sources" className="sources-section" aria-labelledby="sources-title"><div className="section-heading"><div><h2 id="sources-title">Sources</h2></div>{state.kind === 'ready' && <a className="download-link" href={dataUrl('sources.json')} download="who-was-studied-sources.json">Download sources <span aria-hidden="true">↓</span></a>}</div><p className="section-intro">Each entry links to an original trial record, methodology reference, or research paper and explains which information it supports. Access dates show when we checked the source.</p>{state.kind === 'ready' ? <SourceList registry={state.registry} /> : <p className="small-note">{state.kind === 'error' ? 'The source registry could not be loaded. Use Try again above to reload the sample and sources.' : 'Sources will appear when the sample has loaded.'}</p>}</section>
     </main>
     <footer className="site-footer"><div className="footer-brand">Who Was Studied?<span>A CSE 194 group project</span></div><p>Built with AI-assisted development.<br />See the linked trial records for the original study information.</p><a href="#">Back to top ↑</a></footer>
   </>
