@@ -40,6 +40,7 @@ This reads an AACT flat-file export, applies the cohort rules, and rewrites `pub
 - Search titles, summaries, conditions, and interventions using one reusable candidate-selection rule. Results show 50 at a time.
 - Rank the same search candidates using adjustable relevance, recency, and demographic-reporting priorities; inspect each study's component scores, weighted contributions, reasons, and position change against a relevance-only baseline.
 - Per study, see participant demographics as posted: one table per measure, with categories as rows, study groups and the Total as columns, the confirmed number analyzed, and notes on anything ambiguous.
+- Compare up to three trials. Selections follow the trial ID through new searches and ranking changes. Each trial keeps its own baseline tables and denominators. The comparison shows each matching trial’s current rank and keyword baseline, with neutral ID order for an empty search.
 - Open original records, inspect citations, and download the dated JSON dataset.
 - See the snapshot date, cohort rules, and limitations.
 - Use a responsive keyboard-accessible interface with explicit loading, load-error/retry, empty-data, and no-results states.
@@ -58,7 +59,7 @@ This reads an AACT flat-file export, applies the cohort rules, and rewrites `pub
 | `src/search.ts` | Shared search normalization and candidate selection |
 | `src/ranking.ts` | Deterministic relevance/recency/reporting scores, weight normalization, explanations, and baseline ranks |
 | `src/ranking.test.ts` | Ranking edge-case and acceptance tests |
-| `src/App.tsx` | Browser, study details, citations, and load states |
+| `src/App.tsx` | Browser, study details, comparison, citations, and load states |
 | `src/DemographicTables.tsx` | Per-study demographic tables |
 | `docs/methodology.md` | Snapshot, cohort rules and counts, field mapping, verification, limitations, refresh procedure |
 
@@ -84,7 +85,7 @@ Vite's base is `/Exploring-Type-2-Diabetes-Research/`; data loading uses `import
 
 Pull requests run installation, type checking, tests, and production build in `.github/workflows/check.yml`. After a reviewed merge to `main`, `.github/workflows/deploy.yml` repeats these checks and deploys `dist` to GitHub Pages. Manual deployment is restricted to `main`. No secrets are needed.
 
-**Live status:** `https://lgullon.github.io/Exploring-Type-2-Diabetes-Research/` returned HTTP 200 on 2026-11-20. It serves whatever is merged to `main`; until the AACT dataset is merged it still shows the seven-record sample dated 2026-11-06. After each deployment, check without a team login: data loading, search/no matches, original-source links, and JSON download.
+**Public site:** [Who Was Studied?](https://lgullon.github.io/Exploring-Type-2-Diabetes-Research/). GitHub Pages deploys from merged changes on `main`. After deployment, verify data loading, search, comparison, original-source links and the JSON download without a team login.
 
 Configuration follows [Vite deployment](https://vite.dev/guide/static-deploy.html). Compatibility was checked against [Vite setup](https://vite.dev/guide/), [React versions](https://react.dev/versions), and [Vitest setup](https://vitest.dev/guide/). The committed lockfile fixes installed versions.
 

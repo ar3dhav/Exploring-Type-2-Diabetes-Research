@@ -37,11 +37,10 @@ function MeasureTable({ label, description, measures }: { label: string; descrip
   const sharedStatistic = statistics.length === 1 ? statistics[0] : null
   const sharedUnit = units.length === 1 ? units[0] : null
   const caption = [label, sharedStatistic && readable(sharedStatistic), sharedUnit].filter(Boolean).join(' · ')
-  const denominator = (population: string) => {
-    const values = distinctInOrder(measures.filter(m => m.population === population).map(m => m.denominator))
-    if (values.length > 1) return 'Varies'
-    return values[0] === null ? 'Not available' : values[0].toLocaleString('en-US')
-  }
+  const denominators = new Map(populations.map(population => [
+    population, distinctInOrder(measures.filter(m => m.population === population).map(m => m.denominator)),
+  ]))
+  const formatDenominator = (value: number | null) => value === null ? 'Not available' : value.toLocaleString('en-US')
   const isTotal = (population: string) => /^total\b/i.test(population)
 
   return <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>
@@ -58,12 +57,12 @@ function MeasureTable({ label, description, measures }: { label: string; descrip
             const measure = cells.get(`${category}\u0000${p}`)
             const extra = [!sharedStatistic && measure?.statisticType && readable(measure.statisticType), !sharedUnit && measure?.unit]
               .filter(Boolean).join(', ')
-            return <td key={p} className={isTotal(p) ? 'total' : undefined}>{formatValue(measure)}{extra && <small> ({extra})</small>}</td>
+            return <td key={p} className={isTotal(p) ? 'total' : undefined}>{formatValue(measure)}{extra && <small> ({extra})</small>}{measure && denominators.get(p)!.length > 1 && <small> · Number analyzed: {formatDenominator(measure.denominator)}</small>}</td>
           })}
         </tr>)}
         <tr className="denominator-row">
           <th scope="row">Number analyzed</th>
-          {populations.map(p => <td key={p} className={isTotal(p) ? 'total' : undefined}>{denominator(p)}</td>)}
+          {populations.map(p => <td key={p} className={isTotal(p) ? 'total' : undefined}>{denominators.get(p)!.length > 1 ? 'See each value' : formatDenominator(denominators.get(p)![0])}</td>)}
         </tr>
       </tbody>
     </table>

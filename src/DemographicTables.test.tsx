@@ -35,6 +35,21 @@ describe('demographic tables', () => {
     expect(html).toContain('Randomised population.')
   })
 
+  it('shows each denominator when categories within a group use different denominators', () => {
+    const age = {
+      ...demographics.age,
+      measures: [
+        { ...measure(1, '', 'Arm A', 0), categoryLabel: 'Category A', denominator: 15 },
+        { ...measure(1, '', 'Arm A', 2), categoryLabel: 'Category B', denominator: null },
+      ],
+    }
+    const html = renderToStaticMarkup(<DemographicTables demographics={{ ...demographics, age }} renderCitations={() => null} />)
+    expect(html).toContain('>0<small>')
+    expect(html).toContain('Number analyzed: 15')
+    expect(html).toContain('Number analyzed: Not available')
+    expect(html).toContain('See each value')
+  })
+
   it('renders every posted value of every study in the real dataset, so nothing is overwritten', () => {
     const studies = rawDataset.studies as unknown as { nctId: string; demographics: Demographics }[]
     for (const study of studies) {

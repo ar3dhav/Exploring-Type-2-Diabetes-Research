@@ -81,6 +81,28 @@
       "supports": [
         "Design and evaluation of explanations in recommender systems, including transparency and user understanding."
       ]
+    },
+    {
+      "id": "grade-2019-baseline",
+      "author": "Deborah J. Wexler et al., GRADE Research Group",
+      "title": "Baseline Characteristics of Randomized Participants in the Glycemia Reduction Approaches in Diabetes: A Comparative Effectiveness Study (GRADE)",
+      "publicationDate": "2019-08-07",
+      "url": "https://doi.org/10.2337/dc19-0901",
+      "accessedDate": "2026-12-02",
+      "supports": [
+        "Uses a comparison with NHANES to illustrate how specific trial eligibility criteria narrow the eligible population."
+      ]
+    },
+    {
+      "id": "diabetes-trials-2022-enrollment",
+      "author": "Jingyi Zhang, Harriette G. C. Van Spall, Yaoyao Wang, Lehana Thabane, Ruoting Wang, and Guowei Li",
+      "title": "Twenty-year trends in racial and ethnic enrollment in large diabetes randomized controlled trials",
+      "publicationDate": "2022-09-16",
+      "url": "https://doi.org/10.1186/s12916-022-02501-2",
+      "accessedDate": "2026-12-02",
+      "supports": [
+        "Analyzes enrollment across racial and ethnic groups in 405 large diabetes trials published from 2000 through 2020. Provides context for examining who participated in individual trials."
+      ]
     }
   ]
 }

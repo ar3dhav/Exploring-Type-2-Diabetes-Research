@@ -688,11 +688,12 @@ h1 {
 }
 .source-list>li {
   display:grid;
-  grid-template-columns:170px 1fr;
+  grid-template-columns:170px minmax(0, 1fr);
   gap:30px;
   border-top:1px solid var(--line);
   padding:20px 0;
-  scroll-margin-top:20px
+  scroll-margin-top:20px;
+  overflow-wrap:anywhere
 }
 .source-id {
   font:500 .65rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -1007,7 +1008,7 @@ h1 {
     font-size:.77rem
   }
   .source-list>li {
-    grid-template-columns:1fr;
+    grid-template-columns:minmax(0, 1fr);
     gap:7px;
     padding:20px 0
   }
@@ -1297,4 +1298,70 @@ h1 {
 }
 .ranking-methodology a {
   color: var(--teal);
+}
+
+.comparison {
+  margin-block: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #b7c5cd;
+  border-radius: 1rem;
+  background: #fff;
+}
+.comparison h3, .comparison h4 {
+  margin-block: 0 0.5rem;
+}
+.comparison h3:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.comparison p {
+  margin-block: 0.5rem;
+}
+.comparison-selection {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.5rem;
+}
+.comparison-selection li {
+  overflow-wrap: anywhere;
+}
+.comparison-selection button {
+  margin-inline-start: 0.5rem;
+}
+.comparison-button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #24485c;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #183849;
+  font: inherit;
+  cursor: pointer;
+}
+.comparison-button[aria-pressed="true"] {
+  background: #183849;
+  color: #fff;
+}
+.comparison-button[aria-disabled="true"] {
+  cursor: default;
+  border-style: dashed;
+}
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr));
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+.comparison-study {
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid #b7c5cd;
+  border-radius: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.comparison-study .study-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+.comparison-study .table-scroll {
+  max-width: 100%;
 }
