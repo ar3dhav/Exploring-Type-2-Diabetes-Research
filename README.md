@@ -94,3 +94,7 @@ Configuration follows [Vite deployment](https://vite.dev/guide/static-deploy.htm
 Follow the refresh steps in `docs/methodology.md` when updating data. Change the snapshot date only when the data is actually rebuilt from a newer export, run the commands above, and review before merging. If updates stop, the site remains a dated archive of its snapshot; do not imply archived data is current. No update schedule or maintenance commitment has been agreed.
 
 This implementation used AI assistance. The team will supply its course-required public-product disclosure and designated maintenance/grading contact before final public release. Those texts are pending team approval; this README does not substitute for the product disclosure. Human review, merge, and public verification remain release steps. Course submissions and teammate messages are handled separately by the team.
+
+## Reproduce the evaluation
+
+Run `npm run evaluate` on Node 24. For full precision scores, top-five IDs, signed rank movements and SHA-256 fingerprints, run `npm run evaluate -- --output /tmp/evaluation.json` (choose an existing output directory on your system). This uses the same search and ranking engine as the website and never refreshes the data. See [evaluation results and feedback protocol](docs/evaluation.md). The fixed query/scenario choices live in `scripts/evaluation/queries.json`. These comparisons describe ranking behavior, not clinical quality or accuracy.

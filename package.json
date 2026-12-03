@@ -12,7 +12,8 @@
     "test": "vitest",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "data:build": "node scripts/data/build.ts"
+    "data:build": "node scripts/data/build.ts",
+    "evaluate": "node scripts/evaluation/run.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
