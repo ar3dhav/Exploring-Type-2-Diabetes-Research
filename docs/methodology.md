@@ -200,7 +200,7 @@ The website only reads the committed JSON. Running the pipeline is needed only t
 3. Run `npm run data:build -- --input <folder> --accessed 2026-11-18`. On Windows PowerShell, use `npm.cmd` if scripts are blocked. This takes about 35 seconds.
 4. `git diff --stat -- public/data` should show no changes. The committed files have these SHA-256 values:
    `trials.json 3504707fc33ad4053c398165127fbc120d191fad5db2279b96e3472a74b26df2`,
-   `sources.json 9a1ad1e7a03bce8ca203b0c044ccc20e24c4a48757ac2f9c348be78c5dee45ab`.
+   `sources.json f0b978d1e1e004f3029a4ea4926d667f5176fd7f2c2029d926b26187d6e72459`.
 
 **Refresh to a newer snapshot:**
 
