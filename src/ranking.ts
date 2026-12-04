@@ -1,5 +1,5 @@
 import type { Trial, TrialDataset } from './data/types'
-import { normalizeTokens, searchStudies, studyWords } from './search'
+import { normalizeTokens, searchStudies, studyWords } from './search.ts'
 
 /** User-selected importance values. Values are nonnegative and normalized at scoring time. */
 export type RankingWeights = {

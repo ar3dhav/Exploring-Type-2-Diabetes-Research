@@ -1,0 +1,17 @@
+{
+  "design": "Fixed before the first evaluation run; purposive behavior checks, not representative user queries or relevance judgments.",
+  "queries": [
+    {"id":"browse","query":"","purpose":"Neutral browse and deterministic ID tie order"},
+    {"id":"drug","query":"metformin","purpose":"Single intervention term"},
+    {"id":"lifestyle","query":"exercise diet","purpose":"Multiple lifestyle terms; any-match candidates"},
+    {"id":"cardiorenal","query":"cardiovascular kidney","purpose":"Multiple complication terms"},
+    {"id":"prefix","query":"METFORMI!","purpose":"Case, punctuation and prefix normalization"},
+    {"id":"rare","query":"bariatric","purpose":"Narrower intervention topic"},
+    {"id":"none","query":"zzzxqvnotatrial","purpose":"No-candidate behavior"}
+  ],
+  "scenarios": [
+    {"id":"default","weights":{"relevance":0.6,"recency":0.2,"completeness":0.2}},
+    {"id":"recent","weights":{"relevance":0.2,"recency":0.7,"completeness":0.1}},
+    {"id":"reporting","weights":{"relevance":0.2,"recency":0.1,"completeness":0.7}}
+  ]
+}

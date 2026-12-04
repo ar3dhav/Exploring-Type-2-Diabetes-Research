@@ -12856,6 +12856,28 @@
       "supports": [
         "Analyzes enrollment across racial and ethnic groups in 405 large diabetes trials published from 2000 through 2020. Provides context for examining who participated in individual trials."
       ]
+    },
+    {
+      "id": "phillips-2021-explainability",
+      "author": "P. Jonathon Phillips, Carina Hahn, Peter Fontana, Amy Yates, Kristen K. Greene, David A. Broniatowski, Mark A. Przybocki",
+      "title": "Four Principles of Explainable Artificial Intelligence. NISTIR 8312",
+      "publicationDate": "2021-09-29",
+      "url": "https://doi.org/10.6028/NIST.IR.8312",
+      "accessedDate": "2026-12-02",
+      "supports": [
+        "Distinguishes meaningful explanations, explanation accuracy and knowledge limits. Informs the explanation-clarity tasks; does not validate this custom ranking rule."
+      ]
+    },
+    {
+      "id": "moran-rosala-2026-usability",
+      "author": "Kate Moran and Maria Rosala",
+      "title": "Usability Testing 101",
+      "publicationDate": "2026-11-27",
+      "url": "https://www.nngroup.com/articles/usability-testing-101/",
+      "accessedDate": "2026-12-02",
+      "supports": [
+        "Supports observing realistic tasks and using neutral facilitation in a small formative usability study. A small convenience sample is not a population estimate."
+      ]
     }
   ]
 }
