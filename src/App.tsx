@@ -60,7 +60,7 @@ const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeu
     <div className="study-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
     <div className="study-body">
       <div className="study-topline"><span className="nct-id">{study.nctId}</span><span className="status-pill">Completed · Results posted</span></div>
-      <h3 id={`title-${study.nctId}`}>{study.title}</h3>
+      <h3 id={`title-${study.nctId}`} tabIndex={-1}>{study.title}</h3>
       <p className="study-excerpt">{shortSummary}</p>
       <section className="ranking-breakdown" aria-label={`Ranking explanation for ${study.nctId}`}>
         
@@ -71,7 +71,7 @@ const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeu
           <div><span>Recency</span><strong>{(ranking.components.recency * 100).toFixed(0)}%</strong><small>{(ranking.contributions.recency * 100).toFixed(1)} points · {(ranking.normalizedWeights.recency * 100).toFixed(0)}% weight</small></div>
           <div><span>Demographic reporting</span><strong>{ranking.components.completeness === null ? 'Unavailable' : `${(ranking.components.completeness * 100).toFixed(0)}%`}</strong><small>{ranking.contributions.completeness === null ? 'Disabled for this dataset' : `${(ranking.contributions.completeness * 100).toFixed(1)} points · ${(ranking.normalizedWeights.completeness * 100).toFixed(0)}% weight`}</small></div>
         </div>
-        <details className="ranking-reasons"><summary>Why this study received this score</summary><ul><li>{ranking.reasons.relevance}</li><li>{ranking.reasons.recency}</li><li>{ranking.reasons.completeness}</li></ul><p className="small-note">The displayed total is the sum of the rounded weighted contributions. Studies are ranked using full-precision scores. This is an educational ranking rule, not a validated measure of trial quality.</p></details>
+        <details className="ranking-reasons"><summary>Why this study received this score<span className="sr-only"> for {study.nctId}</span></summary><ul><li>{ranking.reasons.relevance}</li><li>{ranking.reasons.recency}</li><li>{ranking.reasons.completeness}</li></ul><p className="small-note">The displayed total is the sum of the rounded weighted contributions. Studies are ranked using full-precision scores. This is an educational ranking rule, not a validated measure of trial quality.</p></details>
       </section>
       <StudyFacts study={study} />
       <div className="study-actions">
@@ -81,7 +81,7 @@ const StudyCard = memo(function StudyCard({ study, index, ranking, baselineIsNeu
         <a className="source-link" href={study.sourceUrl}>Original trial record <span aria-hidden="true">↗</span><span className="sr-only"> for {study.nctId} on ClinicalTrials.gov</span></a>
       </div>
       <details className="study-details" onToggle={event => setDetailsOpen(event.currentTarget.open)}>
-        <summary>Study details and sources</summary>
+        <summary>Study details and sources<span className="sr-only"> for {study.nctId}</span></summary>
         {detailsOpen && <div className="detail-content">
           <h4>Registry summary</h4><p className="registry-summary">{study.summary}</p>
           <div className="detail-columns"><div><h4>Conditions</h4><ul>{[...new Set(study.conditions)].map(value => <li key={value}>{value}</li>)}</ul></div><div><h4>Interventions</h4><ul>{[...new Set(study.interventions)].map(value => <li key={value}>{value}</li>)}</ul></div></div>
@@ -157,7 +157,14 @@ export default function App() {
   // The input updates immediately; filtering and the list catch up a moment later.
   const deferredQuery = useDeferredValue(query)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const nextResultFocus = useRef<string | null>(null)
   useEffect(() => setVisibleCount(PAGE_SIZE), [deferredQuery])
+  useEffect(() => {
+    if (nextResultFocus.current) {
+      document.getElementById(`title-${nextResultFocus.current}`)?.focus()
+      nextResultFocus.current = null
+    }
+  }, [visibleCount])
   const dataset = state.kind === 'ready' ? state.dataset : null
   const completenessEnabled = dataset ? isCompletenessAvailable(dataset.studies) : false
   const normalizedWeightState = normalizeWeights(weights, completenessEnabled)
@@ -172,7 +179,7 @@ export default function App() {
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><a className="brand" href="#"><span className="brand-mark" aria-hidden="true">w</span><span>Who Was Studied?<small>TYPE 2 DIABETES RESEARCH</small></span></a><nav aria-label="Main navigation"><a href="#browse">Browse studies</a><a href="#about">Methodology</a><a href="#sources">Sources</a></nav></header>
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy"><p className="eyebrow"><span aria-hidden="true" /> Clinical trial browser</p><h1 id="hero-title">Explore type 2<br />diabetes trials.</h1><p className="hero-description">Browse completed trials with posted results and a listed U.S. study site. Each record links to ClinicalTrials.gov.</p><a className="primary-button" href="#browse">Browse studies <span aria-hidden="true">↓</span></a></div>
         <aside className="snapshot-panel" aria-label="Snapshot information"><div className="snapshot-label">IN THIS SNAPSHOT</div><div className="sample-count">{dataset ? dataset.studies.length : '…'}<span>trial records</span></div><div className="snapshot-rule" /><p>Completed · Interventional<br />Results posted · U.S. site listed</p><div className="snapshot-date">{dataset ? <>Snapshot <time dateTime={dataset.snapshotDate}>{displayDate(dataset.snapshotDate)}</time></> : state.kind === 'error' ? 'Snapshot unavailable' : 'Loading snapshot…'}</div><span className="sample-badge">{dataset && !dataset.limitedSample ? 'All matching studies in the snapshot' : 'Limited sample, not representative'}</span></aside>
@@ -186,9 +193,9 @@ export default function App() {
         {state.kind === 'ready' && <section className="ranking-controls" aria-labelledby="ranking-controls-title">
           <div className="ranking-controls-heading"><div><p className="eyebrow">Personalize the order</p><h3 id="ranking-controls-title">What matters most to you?</h3><p>Adjust the relative importance of each factor. The active weights are normalized to add up to 100%.</p></div><button className="reset-ranking-button" type="button" onClick={resetRanking}>Reset priorities</button></div>
           <div className="weight-controls">
-            <label className="weight-control"><span><strong>Relevance</strong><output>{Math.round(normalizedWeightState.weights.relevance * 100)}% effective</output></span><input aria-label="Relevance weight" type="range" min="0" max="100" step="1" value={Math.round(weights.relevance * 100)} onChange={event => updateWeight('relevance', Number(event.target.value) / 100)} /><small>How closely the study matches your search.</small></label>
-            <label className="weight-control"><span><strong>Recency</strong><output>{Math.round(normalizedWeightState.weights.recency * 100)}% effective</output></span><input aria-label="Recency weight" type="range" min="0" max="100" step="1" value={Math.round(weights.recency * 100)} onChange={event => updateWeight('recency', Number(event.target.value) / 100)} /><small>How recently the study was completed.</small></label>
-            <label className="weight-control"><span><strong>Demographic reporting</strong><output>{Math.round(normalizedWeightState.weights.completeness * 100)}% effective</output></span><input aria-label="Demographic reporting weight" type="range" min="0" max="100" step="1" value={Math.round(weights.completeness * 100)} disabled={!completenessEnabled} onChange={event => updateWeight('completeness', Number(event.target.value) / 100)} /><small>{completenessEnabled ? 'Whether age, sex-or-gender, race, and ethnicity results are reported.' : 'Unavailable: demographic extraction is incomplete for this dataset.'}</small></label>
+            <label className="weight-control"><span><strong>Relevance</strong><output>{Math.round(normalizedWeightState.weights.relevance * 100)}% effective</output></span><input aria-label="Relevance weight" aria-valuetext={`Priority ${Math.round(weights.relevance * 100)} of 100; effective weight ${Math.round(normalizedWeightState.weights.relevance * 100)} percent`} aria-describedby="relevance-help" type="range" min="0" max="100" step="1" value={Math.round(weights.relevance * 100)} onChange={event => updateWeight('relevance', Number(event.target.value) / 100)} /><small id="relevance-help">How closely the study matches your search.</small></label>
+            <label className="weight-control"><span><strong>Recency</strong><output>{Math.round(normalizedWeightState.weights.recency * 100)}% effective</output></span><input aria-label="Recency weight" aria-valuetext={`Priority ${Math.round(weights.recency * 100)} of 100; effective weight ${Math.round(normalizedWeightState.weights.recency * 100)} percent`} aria-describedby="recency-help" type="range" min="0" max="100" step="1" value={Math.round(weights.recency * 100)} onChange={event => updateWeight('recency', Number(event.target.value) / 100)} /><small id="recency-help">How recently the study was completed.</small></label>
+            <label className="weight-control"><span><strong>Demographic reporting</strong><output>{Math.round(normalizedWeightState.weights.completeness * 100)}% effective</output></span><input aria-label="Demographic reporting weight" aria-valuetext={`Priority ${Math.round(weights.completeness * 100)} of 100; effective weight ${Math.round(normalizedWeightState.weights.completeness * 100)} percent`} aria-describedby="completeness-help" type="range" min="0" max="100" step="1" value={Math.round(weights.completeness * 100)} disabled={!completenessEnabled} onChange={event => updateWeight('completeness', Number(event.target.value) / 100)} /><small id="completeness-help">{completenessEnabled ? 'Whether age, sex-or-gender, race, and ethnicity results are reported.' : 'Unavailable: demographic extraction is incomplete for this dataset.'}</small></label>
           </div>
           {(normalizedWeightState.restoredDefaults || showWeightResetNotice) && <p className="weight-notice" role="status">All active weights were zero. Default priorities have been restored.</p>}
           {!completenessEnabled && <p className="weight-notice" role="status">Demographic reporting is disabled for every study because at least one required domain has not been extracted.</p>}
@@ -223,7 +230,7 @@ export default function App() {
                     {ranking ? <>
                       <p><strong>Weighted rank #{index + 1}</strong> · {baselineLabel(baselineIsNeutral)}: #{ranking.baselineRank}</p>
                       <details>
-                        <summary>Why this study received its score</summary>
+                        <summary>Why this study received its score<span className="sr-only"> for {study.nctId}</span></summary>
                         <ul><li>{ranking.reasons.relevance}</li><li>{ranking.reasons.recency}</li><li>{ranking.reasons.completeness}</li></ul>
                       </details>
                     </> : <p>Outside the current search results. This study remains in your comparison.</p>}
@@ -234,10 +241,13 @@ export default function App() {
               </div>
             </>}
           </section>
-          <div className="results-bar"><p role="status" aria-live="polite"><strong>{studies.length}</strong> of {state.dataset.studies.length} studies{deferredQuery.trim() ? ` match “${deferredQuery}”` : ''}</p><a href="#comparison-title">Compare ({comparedStudies.length}) ↑</a></div>
+          <div className="results-bar"><p role="status" aria-live="polite"><strong>{studies.length}</strong> of {state.dataset.studies.length} studies{deferredQuery.trim() ? ` match “${deferredQuery}”` : ''}<span className="sr-only">. Showing {visibleStudies.length} results.</span></p><a href="#comparison-title">Compare ({comparedStudies.length}) ↑</a></div>
           {state.dataset.studies.length === 0 ? <div className="state-panel"><h3>This snapshot has no studies</h3><p>The data loaded, but this sample contains no studies.</p></div> : studies.length === 0 ? <div className="state-panel"><h3>No matching studies</h3><p>Try another word or clear your search to browse the full sample.</p><button className="primary-button" onClick={clearSearch}>Show all studies</button></div> : <>
             <div className="study-list">{visibleStudies.map((ranking, index) => <StudyCard key={ranking.study.nctId} study={ranking.study} index={index} ranking={ranking} baselineIsNeutral={baselineIsNeutral} selected={selectedIds.includes(ranking.study.nctId)} comparisonFull={selectedIds.length === COMPARISON_LIMIT} onToggle={toggleComparison} />)}</div>
-            {studies.length > visibleStudies.length && <div className="show-more"><p>Showing {visibleStudies.length} of {studies.length}</p><button className="primary-button" onClick={() => setVisibleCount(count => count + PAGE_SIZE)}>Show {Math.min(PAGE_SIZE, studies.length - visibleStudies.length)} more</button></div>}
+            {studies.length > visibleStudies.length && <div className="show-more"><p>Showing {visibleStudies.length} of {studies.length}</p><button className="primary-button" onClick={() => {
+              nextResultFocus.current = studies[visibleStudies.length].study.nctId
+              setVisibleCount(count => count + PAGE_SIZE)
+            }}>Show {Math.min(PAGE_SIZE, studies.length - visibleStudies.length)} more</button></div>}
           </>}
         </>}
       </section>
