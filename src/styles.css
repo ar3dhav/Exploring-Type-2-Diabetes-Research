@@ -31,6 +31,9 @@ a {
 button,input {
   font:inherit
 }
+small {
+  font-size:.875rem
+}
 button,a,input,summary {
   -webkit-tap-highlight-color:transparent
 }
@@ -43,7 +46,7 @@ button:disabled,input:disabled {
 a:hover {
   color:#287369
 }
-a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {
+:focus-visible {
   outline:3px solid #b45b22;
   outline-offset:5px
 }
@@ -116,7 +119,7 @@ section {
 }
 .brand small {
   display:block;
-  font-size:.57rem;
+  font-size:.875rem;
   letter-spacing:.17em;
   margin-top:7px;
   color:var(--muted)
@@ -135,7 +138,7 @@ section {
 .site-header nav {
   display:flex;
   gap:28px;
-  font-size:.82rem
+  font-size:.875rem
 }
 .site-header nav a {
   text-decoration:none
@@ -151,7 +154,7 @@ section {
   align-items:center
 }
 .eyebrow {
-  font-size:.65rem;
+  font-size:.875rem;
   letter-spacing:.15em;
   font-weight:700;
   line-height:1.6;
@@ -193,7 +196,7 @@ h1 {
   border:1px solid var(--teal);
   padding:12px 20px;
   border-radius:3px;
-  font-size:.85rem;
+  font-size:.875rem;
   font-weight:700
 }
 .primary-button:hover {
@@ -208,7 +211,7 @@ h1 {
   box-shadow:8px 8px 0 #eeeee5
 }
 .snapshot-label {
-  font-size:.61rem;
+  font-size:.875rem;
   font-weight:700;
   letter-spacing:.18em
 }
@@ -228,19 +231,19 @@ h1 {
   margin:23px 0 20px
 }
 .snapshot-panel p {
-  font-size:.83rem;
+  font-size:.875rem;
   line-height:1.9;
   margin-bottom:20px
 }
 .snapshot-date {
-  font-size:.72rem;
+  font-size:.875rem;
   display:flex;
   justify-content:space-between;
   gap:10px;
   margin-bottom:14px
 }
 .sample-badge {
-  font-size:.67rem;
+  font-size:.875rem;
   border:1px solid #b3bda7;
   border-radius:2px;
   display:inline-block;
@@ -254,7 +257,7 @@ h1 {
   align-items:center;
   gap:15px;
   color:var(--muted);
-  font-size:.78rem
+  font-size:.875rem
 }
 .context-strip>span {
   font-size:1.2rem;
@@ -281,7 +284,7 @@ h1 {
   margin:0
 }
 .download-link {
-  font-size:.76rem;
+  font-size:.875rem;
   font-weight:700;
   line-height:1.6;
   flex-shrink:0
@@ -291,7 +294,7 @@ h1 {
 }
 .download-link small {
   display:block;
-  font-size:.65rem;
+  font-size:.875rem;
   color:var(--muted);
   font-weight:400;
   text-decoration:none;
@@ -304,7 +307,7 @@ h1 {
 }
 .search-panel label {
   display:block;
-  font-size:.8rem;
+  font-size:.875rem;
   font-weight:700;
   margin-bottom:9px
 }
@@ -343,7 +346,7 @@ h1 {
   outline:none
 }
 .clear-button {
-  font-size:.75rem;
+  font-size:.875rem;
   background:none;
   border:0;
   text-decoration:underline;
@@ -352,7 +355,7 @@ h1 {
   color:var(--ink)
 }
 .search-panel>p {
-  font-size:.69rem;
+  font-size:.875rem;
   color:var(--muted);
   margin:10px 0 0;
   max-width:850px
@@ -362,7 +365,7 @@ h1 {
   justify-content:space-between;
   gap:20px;
   align-items:center;
-  font-size:.75rem;
+  font-size:.875rem;
   margin:25px 0 15px
 }
 .results-bar p {
@@ -371,7 +374,7 @@ h1 {
 }
 .results-bar>span {
   color:var(--muted);
-  font-size:.65rem;
+  font-size:.875rem;
   white-space:nowrap;
   letter-spacing:.08em
 }
@@ -384,6 +387,9 @@ h1 {
   gap:15px;
   padding:29px 0;
   border-bottom:1px solid var(--line)
+}
+.study-body {
+  min-width:0
 }
 .study-number {
   font:italic 1.2rem Georgia;
@@ -398,11 +404,11 @@ h1 {
   margin-bottom:10px
 }
 .nct-id {
-  font:600 .7rem ui-monospace,SFMono-Regular,Consolas,monospace;
+  font:600 .875rem ui-monospace,SFMono-Regular,Consolas,monospace;
   letter-spacing:.02em
 }
 .status-pill {
-  font-size:.59rem;
+  font-size:.875rem;
   line-height:1.5;
   background:#e9eddf;
   color:#34534a;
@@ -416,7 +422,7 @@ h1 {
   max-width:950px
 }
 .study-excerpt {
-  font-size:.82rem;
+  font-size:.875rem;
   line-height:1.75;
   color:var(--muted);
   max-width:900px;
@@ -427,10 +433,10 @@ h1 {
   grid-template-columns:1fr 1fr 1fr 1.2fr;
   gap:20px;
   margin:0 0 20px;
-  font-size:.75rem
+  font-size:.875rem
 }
 .study-facts dt {
-  font-size:.59rem;
+  font-size:.875rem;
   text-transform:uppercase;
   letter-spacing:.07em;
   color:var(--muted);
@@ -441,22 +447,26 @@ h1 {
   font-weight:700
 }
 .source-link {
-  font-size:.75rem;
+  font-size:.875rem;
   font-weight:700
 }
 .source-link>span[aria-hidden] {
   margin-left:5px
 }
 .study-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px 18px;
   margin-bottom:16px
 }
 .study-details {
-  font-size:.78rem
+  font-size:.875rem
 }
 .study-details summary {
   cursor:pointer;
   width:fit-content;
-  font-size:.73rem;
+  font-size:.875rem;
   color:var(--muted);
   padding:4px 0
 }
@@ -470,7 +480,7 @@ h1 {
   border-left:2px solid #a4b4a1
 }
 .detail-content h4 {
-  font-size:.78rem;
+  font-size:.875rem;
   margin:0 0 8px
 }
 .detail-content p {
@@ -490,7 +500,7 @@ h1 {
   margin:0 0 22px
 }
 .small-note {
-  font-size:.72rem;
+  font-size:.875rem;
   color:var(--muted);
   line-height:1.75
 }
@@ -498,7 +508,7 @@ h1 {
   display:inline-flex;
   gap:7px;
   flex-wrap:wrap;
-  font-size:.65rem;
+  font-size:.875rem;
   overflow-wrap:anywhere
 }
 .demographic-domains {
@@ -512,11 +522,11 @@ h1 {
   display:flex;
   align-items:center;
   gap:10px;
-  font-size:.82rem;
+  font-size:.875rem;
   margin:0 0 10px
 }
 .status-badge {
-  font-size:.62rem;
+  font-size:.875rem;
   font-weight:400;
   padding:2px 9px;
   border-radius:10px;
@@ -536,7 +546,7 @@ h1 {
 }
 .demo-table {
   border-collapse:collapse;
-  font-size:.72rem;
+  font-size:.875rem;
   background:#f7f8f3;
   min-width:60%
 }
@@ -550,7 +560,7 @@ h1 {
   display:block;
   font-weight:400;
   color:var(--muted);
-  font-size:.68rem;
+  font-size:.875rem;
   white-space:normal;
   max-width:60ch
 }
@@ -580,19 +590,19 @@ h1 {
 }
 .demo-table .denominator-row th,.demo-table .denominator-row td {
   color:var(--muted);
-  font-size:.66rem;
+  font-size:.875rem;
   background:#eef1e9
 }
 .demo-notes {
   margin:0 0 6px;
   padding-left:18px;
-  font-size:.7rem;
+  font-size:.875rem;
   color:var(--muted);
   line-height:1.65
 }
 .demo-source {
   margin:0!important;
-  font-size:.65rem;
+  font-size:.875rem;
   color:var(--muted)
 }
 .show-more {
@@ -601,7 +611,7 @@ h1 {
   align-items:center;
   gap:10px;
   padding:28px 0 8px;
-  font-size:.75rem;
+  font-size:.875rem;
   color:var(--muted)
 }
 .show-more p {
@@ -619,7 +629,7 @@ h1 {
   margin-bottom:12px
 }
 .state-panel p {
-  font-size:.85rem;
+  font-size:.875rem;
   color:var(--muted)
 }
 .loading-dot {
@@ -647,12 +657,12 @@ h1 {
   margin-bottom:15px
 }
 .about-section p,.about-section li {
-  font-size:.83rem;
+  font-size:.875rem;
   color:var(--muted);
   line-height:1.8
 }
 .about-section .snapshot-inline {
-  font-size:.7rem;
+  font-size:.875rem;
   border-left:2px solid #aab6a0;
   padding-left:14px;
   margin-top:25px
@@ -677,7 +687,7 @@ h1 {
   border-top:1px solid var(--line)
 }
 .section-intro {
-  font-size:.84rem;
+  font-size:.875rem;
   color:var(--muted);
   max-width:700px
 }
@@ -696,22 +706,22 @@ h1 {
   overflow-wrap:anywhere
 }
 .source-id {
-  font:500 .65rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;
+  font:500 .875rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;
   overflow-wrap:anywhere;
   padding-top:3px
 }
 .source-list h3 {
-  font-size:.83rem;
+  font-size:.875rem;
   font-weight:700;
   margin:0 0 5px
 }
 .source-list p {
-  font-size:.72rem;
+  font-size:.875rem;
   color:var(--muted);
   margin-bottom:5px
 }
 .source-list small {
-  font-size:.65rem;
+  font-size:.875rem;
   color:var(--muted)
 }
 .site-footer {
@@ -729,18 +739,18 @@ h1 {
 }
 .footer-brand span {
   display:block;
-  font:.63rem Arial;
+  font:.875rem Arial;
   color:var(--muted);
   margin-top:8px
 }
 .site-footer p {
-  font-size:.65rem;
+  font-size:.875rem;
   color:var(--muted);
   line-height:1.9;
   margin:0
 }
 .site-footer>a {
-  font-size:.68rem;
+  font-size:.875rem;
   white-space:nowrap
 }
 @media(min-width:1440px) {
@@ -765,14 +775,14 @@ h1 {
     padding:25px 22px
   }
   .hero .eyebrow {
-    font-size:.57rem
+    font-size:.875rem
   }
   .about-section {
     gap:40px
   }
   .site-header nav {
     gap:16px;
-    font-size:.73rem
+    font-size:.875rem
   }
   .study-facts {
     grid-template-columns:1fr 1fr
@@ -801,7 +811,7 @@ h1 {
     width:100%;
     justify-content:space-between;
     gap:12px;
-    font-size:.72rem
+    font-size:.875rem
   }
   .brand {
     font-size:1.05rem
@@ -821,7 +831,7 @@ h1 {
     margin-bottom:20px
   }
   .hero .eyebrow {
-    font-size:.57rem;
+    font-size:.875rem;
     letter-spacing:.07em;
     margin-bottom:20px
   }
@@ -839,7 +849,7 @@ h1 {
   .snapshot-label {
     grid-column:1/-1;
     margin-bottom:12px;
-    font-size:.58rem
+    font-size:.875rem
   }
   .sample-count {
     margin:0;
@@ -847,11 +857,11 @@ h1 {
     font-size:4.6rem
   }
   .sample-count span {
-    font-size:.7rem;
+    font-size:.875rem;
     line-height:1.4
   }
   .snapshot-panel p {
-    font-size:.7rem;
+    font-size:.875rem;
     margin:0 0 10px;
     line-height:1.8
   }
@@ -859,7 +869,7 @@ h1 {
     display:none
   }
   .snapshot-date {
-    font-size:.65rem;
+    font-size:.875rem;
     display:block;
     margin-bottom:0
   }
@@ -870,12 +880,12 @@ h1 {
     grid-column:1/-1;
     margin-top:17px;
     justify-self:start;
-    font-size:.6rem
+    font-size:.875rem
   }
   .context-strip {
     align-items:flex-start;
     gap:11px;
-    font-size:.7rem
+    font-size:.875rem
   }
   .context-strip>span {
     line-height:1.4
@@ -890,13 +900,13 @@ h1 {
     margin-bottom:21px
   }
   .section-heading .eyebrow {
-    font-size:.59rem
+    font-size:.875rem
   }
   .section-heading h2 {
     font-size:2.25rem
   }
   .download-link {
-    font-size:.71rem
+    font-size:.875rem
   }
   .download-link small {
     display:inline;
@@ -906,10 +916,10 @@ h1 {
     padding:18px 15px
   }
   .search-panel label {
-    font-size:.73rem
+    font-size:.875rem
   }
   .search-row input {
-    font-size:.78rem;
+    font-size:1rem;
     padding:12px 8px
   }
   .search-icon {
@@ -918,18 +928,18 @@ h1 {
   }
   .clear-button {
     padding:8px;
-    font-size:.69rem
+    font-size:.875rem
   }
   .search-panel>p {
-    font-size:.65rem;
+    font-size:.875rem;
     line-height:1.7
   }
   .results-bar {
-    font-size:.67rem;
+    font-size:.875rem;
     margin:21px 0 12px
   }
   .results-bar>span {
-    font-size:.57rem
+    font-size:.875rem
   }
   .study-card {
     grid-template-columns:1fr;
@@ -946,26 +956,26 @@ h1 {
     gap:9px
   }
   .nct-id {
-    font-size:.64rem
+    font-size:.875rem
   }
   .status-pill {
-    font-size:.54rem
+    font-size:.875rem
   }
   .study-excerpt {
-    font-size:.76rem
+    font-size:.875rem
   }
   .study-facts {
     gap:18px;
-    font-size:.69rem
+    font-size:.875rem
   }
   .study-facts dt {
-    font-size:.54rem
+    font-size:.875rem
   }
   .study-actions {
     margin-bottom:13px
   }
   .source-link,.study-details summary {
-    font-size:.69rem
+    font-size:.875rem
   }
   .detail-content {
     padding:18px 15px
@@ -975,13 +985,13 @@ h1 {
     gap:0
   }
   .detail-content {
-    font-size:.73rem
+    font-size:.875rem
   }
   .small-note {
-    font-size:.66rem
+    font-size:.875rem
   }
   .demo-table {
-    font-size:.66rem
+    font-size:.875rem
   }
   .demo-table th,.demo-table td {
     padding:5px 7px
@@ -995,17 +1005,17 @@ h1 {
     font-size:2.5rem
   }
   .about-section p,.about-section li {
-    font-size:.77rem
+    font-size:.875rem
   }
   .about-section .eyebrow {
-    font-size:.59rem;
+    font-size:.875rem;
     margin-bottom:15px
   }
   .sources-section {
     padding:38px 0
   }
   .section-intro {
-    font-size:.77rem
+    font-size:.875rem
   }
   .source-list>li {
     grid-template-columns:minmax(0, 1fr);
@@ -1013,10 +1023,10 @@ h1 {
     padding:20px 0
   }
   .source-id {
-    font-size:.6rem
+    font-size:.875rem
   }
   .source-list h3 {
-    font-size:.78rem
+    font-size:.875rem
   }
   .site-footer {
     align-items:flex-start;
@@ -1026,13 +1036,13 @@ h1 {
     padding-bottom:30px
   }
   .site-footer p {
-    font-size:.64rem
+    font-size:.875rem
   }
   .state-panel {
     padding:35px 18px
   }
   .state-panel p {
-    font-size:.78rem
+    font-size:.875rem
   }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -1048,10 +1058,10 @@ h1 {
   font-size:.9rem
 }
 .search-panel>p {
-  font-size:.75rem
+  font-size:.875rem
 }
 .study-facts {
-  font-size:.8rem
+  font-size:.875rem
 }
 .about-section p,.about-section li {
   font-size:.9rem
@@ -1060,23 +1070,23 @@ h1 {
   font-size:.9rem
 }
 .source-list p {
-  font-size:.8rem
+  font-size:.875rem
 }
 @media(max-width:640px) {
   .study-excerpt {
-    font-size:.85rem
+    font-size:.875rem
   }
   .search-panel>p {
-    font-size:.73rem
+    font-size:.875rem
   }
   .study-facts {
-    font-size:.76rem
+    font-size:.875rem
   }
   .about-section p,.about-section li,.section-intro {
-    font-size:.85rem
+    font-size:.875rem
   }
   .source-list p {
-    font-size:.78rem
+    font-size:.875rem
   }
 }
 
@@ -1104,7 +1114,7 @@ h1 {
 }
 .ranking-controls-heading p:not(.eyebrow) {
   color: var(--muted);
-  font-size: .76rem;
+  font-size: .875rem;
   margin: 0;
 }
 .reset-ranking-button {
@@ -1114,7 +1124,7 @@ h1 {
   color: var(--ink);
   border-radius: 3px;
   padding: 8px 12px;
-  font-size: .72rem;
+  font-size: .875rem;
   font-weight: 700;
 }
 .reset-ranking-button:hover {
@@ -1134,7 +1144,8 @@ h1 {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: .77rem;
+  flex-wrap: wrap;
+  font-size: .875rem;
 }
 .weight-control output {
   font-variant-numeric: tabular-nums;
@@ -1144,6 +1155,7 @@ h1 {
   display: block;
   width: 100%;
   margin: 13px 0 8px;
+  min-height: 24px;
   accent-color: var(--teal);
   cursor: pointer;
 }
@@ -1154,7 +1166,7 @@ h1 {
 .weight-control small {
   display: block;
   color: var(--muted);
-  font-size: .67rem;
+  font-size: .875rem;
   line-height: 1.55;
 }
 .weight-notice {
@@ -1162,12 +1174,12 @@ h1 {
   padding: 9px 12px;
   border-left: 2px solid #b45b22;
   background: #f7f1e9;
-  font-size: .72rem;
+  font-size: .875rem;
 }
 .weight-method-note {
   margin: 17px 0 0;
   color: var(--muted);
-  font-size: .67rem;
+  font-size: .875rem;
 }
 .ranking-breakdown {
   display: grid;
@@ -1188,7 +1200,7 @@ h1 {
 .ranking-score-label {
   width: 100%;
   color: var(--muted);
-  font-size: .59rem;
+  font-size: .875rem;
   letter-spacing: .07em;
   text-transform: uppercase;
 }
@@ -1198,16 +1210,16 @@ h1 {
 }
 .ranking-score-out-of {
   color: var(--muted);
-  font-size: .7rem;
+  font-size: .875rem;
 }
 .ranking-position {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: .68rem;
+  font-size: .875rem;
 }
 .ranking-position strong {
-  font-size: .8rem;
+  font-size: .875rem;
 }
 .ranking-position span {
   color: var(--muted);
@@ -1225,7 +1237,7 @@ h1 {
 }
 .ranking-components span {
   color: var(--muted);
-  font-size: .62rem;
+  font-size: .875rem;
 }
 .ranking-components strong {
   font-size: .9rem;
@@ -1233,14 +1245,14 @@ h1 {
 }
 .ranking-components small {
   color: var(--muted);
-  font-size: .58rem;
+  font-size: .875rem;
   line-height: 1.4;
 }
 .ranking-reasons {
   grid-column: 1 / -1;
   border-top: 1px solid #d2dbcb;
   padding-top: 10px;
-  font-size: .69rem;
+  font-size: .875rem;
 }
 .ranking-reasons summary {
   cursor: pointer;
@@ -1285,7 +1297,7 @@ h1 {
   margin-top: 15px;
   padding-top: 11px;
   border-top: 1px solid #d2dbcb;
-  font-size: .7rem;
+  font-size: .875rem;
 }
 .ranking-methodology summary {
   cursor: pointer;
