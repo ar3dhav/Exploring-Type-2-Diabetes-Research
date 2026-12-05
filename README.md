@@ -2,6 +2,29 @@
 
 A public research explorer for students, journalists, and community members interested in type 2 diabetes trials. It covers all 981 completed, interventional type 2 diabetes trials with posted results and a listed U.S. site in a dated AACT snapshot of ClinicalTrials.gov (data as of 2026-11-17), and shows who participated as each study reported it. It informs research exploration; it does not recommend treatments.
 
+**Live site:** https://lgullon.github.io/Exploring-Type-2-Diabetes-Research/
+
+## Maintenance and contact
+
+- **Last updated:** December 4, 2026 (site and code). Trial data is as of November 17, 2026, the AACT snapshot date.
+- **After the course:** the team will keep the site online as a dated archive and will only make changes if they are really necessary, such as correcting an error. The data will not be refreshed on a schedule, so newer or updated ClinicalTrials.gov records will not appear.
+- **Contact for questions or issues (also the course staff contact):** Fabrizio Malatesta, famalatesta@ucsd.edu
+- **AI disclosure:** Built with AI-assisted development.
+
+## Limitations
+
+What this data and tool cannot tell you:
+
+- **It is not all diabetes research.** It covers only completed, interventional trials with posted results, at least one listed U.S. site, and a condition the investigators labeled as type 2 diabetes, as recorded on ClinicalTrials.gov. Trials without posted results, trials outside ClinicalTrials.gov, and studies whose conditions say only "Diabetes" are missing, so the set is not representative.
+- **The data is a dated snapshot** (November 17, 2026). Records may have changed since, and later trials are not included.
+- **A U.S. site does not mean U.S. participants.** Many trials also enrolled participants in other countries.
+- **Demographics are only as complete as each study's posting.** Race and ethnicity are often not reported (not reported in 351 and 591 of 981 studies). Categories and labels differ between studies and are kept as posted, so they are not always comparable. Some race and ethnicity measures are combined, and about 15% of values have an unknown denominator.
+- **"Not reported" is not zero.** It means the study did not post that information, not that no one from that group took part. We do not infer missing or combined (intersectional) demographics.
+- **The ranking is not a measure of quality.** Relevance, recency and reporting-completeness scores are a transparent teaching tool with weights the team chose. They do not show that a study is better, more accurate, or right for any patient.
+- **This site does not give medical advice.** Do not use it to choose or compare treatments, or to draw conclusions about how well a treatment works.
+
+Full details, counts and data-quality notes are in [docs/methodology.md](docs/methodology.md).
+
 ## Run locally
 
 Use **Node 24 LTS** (`.nvmrc`) and npm. Packages require Node 22.12 or newer; Node 24 is the supported development/CI version.
@@ -89,11 +112,9 @@ Pull requests run installation, type checking, tests, and production build in `.
 
 Configuration follows [Vite deployment](https://vite.dev/guide/static-deploy.html). Compatibility was checked against [Vite setup](https://vite.dev/guide/), [React versions](https://react.dev/versions), and [Vitest setup](https://vitest.dev/guide/). The committed lockfile fixes installed versions.
 
-## Maintenance and release limits
+## Updating the archive
 
-Follow the refresh steps in `docs/methodology.md` when updating data. Change the snapshot date only when the data is actually rebuilt from a newer export, run the commands above, and review before merging. If updates stop, the site remains a dated archive of its snapshot; do not imply archived data is current. No update schedule or maintenance commitment has been agreed.
-
-This implementation used AI assistance. The team will supply its course-required public-product disclosure and designated maintenance/grading contact before final public release. Those texts are pending team approval; this README does not substitute for the product disclosure. Human review, merge, and public verification remain release steps. Course submissions and teammate messages are handled separately by the team.
+The site is kept as a dated archive (see [Maintenance and contact](#maintenance-and-contact)). If a change is ever necessary, follow the refresh steps in `docs/methodology.md`, change the snapshot date only when the data is actually rebuilt from a newer export, run the commands above, and review before merging. Do not imply archived data is current.
 
 ## Reproduce the evaluation
 
