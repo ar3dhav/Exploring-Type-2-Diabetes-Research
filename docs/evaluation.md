@@ -203,7 +203,7 @@ The evaluation changes were committed and pushed to `feature/archi-evaluation` a
 - Collecting explanation-clarity feedback, or keeping it clearly marked as pending.
 - Obtaining Fabrizio’s independent review of the evaluation and release checks.
 - Following up on the automated comparison interaction tests identified in Leena’s handoff.
-- Confirming the team’s maintenance/grading contact and final disclosure wording.
+- ~~Confirming the team’s maintenance/grading contact and final disclosure wording.~~ Done December 4, 2026: the contact is Fabrizio Malatesta (famalatesta@ucsd.edu), and the disclosure stays “Built with AI-assisted development.” See the README.
 - Verifying deployment after an approved merge.
 
 The existing archive plan keeps the snapshot dated if updates stop. Team approvals, recordings, and course submissions are separate from passing the technical checks.

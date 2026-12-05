@@ -1,30 +1,78 @@
 # Who Was Studied?
 
-A public research explorer for students, journalists, and community members interested in type 2 diabetes trials. It covers all 981 completed, interventional type 2 diabetes trials with posted results and a listed U.S. site in a dated AACT snapshot of ClinicalTrials.gov (data as of 2026-11-17), and shows who participated as each study reported it. It informs research exploration; it does not recommend treatments.
+A website for exploring **981 completed type 2 diabetes clinical trials** with posted results and a U.S. study site, from ClinicalTrials.gov (via AACT). You can search and rank trials, see **who took part** (age, sex, gender, race, ethnicity) as each study reported it, and compare up to three trials side by side. It is for learning about research, not for medical advice.
 
-## Run locally
+| | |
+| --- | --- |
+| **Live site** | https://lgullon.github.io/Exploring-Type-2-Diabetes-Research/ |
+| **Contact** (questions, issues, course staff) | Fabrizio Malatesta, famalatesta@ucsd.edu |
+| **Last updated** | December 4, 2026 (trial data as of November 17, 2026) |
+| **After the course** | Kept online as a dated archive. Changes only if really necessary, such as fixing an error. The data will not be refreshed. |
+| **AI disclosure** | Built with AI-assisted development. |
 
-Use **Node 24 LTS** (`.nvmrc`) and npm. Packages require Node 22.12 or newer; Node 24 is the supported development/CI version.
+## Run it locally
+
+Requires [Node.js](https://nodejs.org/) 24 (22.12 or newer works) and npm.
 
 ```sh
 git clone https://github.com/lgullon/Exploring-Type-2-Diabetes-Research.git
 cd Exploring-Type-2-Diabetes-Research
-# If using nvm:
-nvm use
 npm ci
 npm run dev
 ```
 
-Open the Vite URL at `/Exploring-Type-2-Diabetes-Research/`.
+Open the address it prints, normally http://localhost:5173/Exploring-Type-2-Diabetes-Research/ (the path is required). Stop it with Ctrl+C.
+
+- **Tests:** `npm test -- --run`
+- **Production build and preview:** `npm run build`, then `npm run preview` and open http://localhost:4173/Exploring-Type-2-Diabetes-Research/
+- **Windows PowerShell:** if `npm` is blocked by the script policy, use `npm.cmd` instead (for example `npm.cmd run dev`).
+
+No accounts, keys, database or data download are needed.
+
+## Limitations
+
+- **Not all diabetes research.** Only completed, interventional trials on ClinicalTrials.gov with posted results, a listed U.S. site, and a condition labeled type 2 diabetes. Not a representative sample.
+- **Dated data.** A snapshot from November 17, 2026; records may have changed since, and newer trials are missing.
+- **A U.S. site does not mean U.S. participants.** Many trials also enrolled people in other countries.
+- **Demographics are only what each study posted.** Race is not reported in 351 and ethnicity in 591 of the 981 trials. Labels differ between studies, so categories are not always comparable, and about 15% of values have an unknown denominator.
+- **"Not reported" is not zero.** It means the study did not post that information, not that nobody from that group took part.
+- **Rankings are not quality scores.** They are a transparent teaching tool with team-chosen weights, not a judgment of which study is better.
+- **No medical conclusions.** Do not use the site to choose treatments or judge how well a treatment works.
+
+## Sources
+
+10 sources, plus the original ClinicalTrials.gov record for each of the 981 trials. All are also listed on the live site under **Sources** and in [`public/data/sources.json`](public/data/sources.json).
+
+1. Clinical Trials Transformation Initiative. *AACT: the ClinicalTrials.gov database*, export dated 2026-11-17. https://aact.ctti-clinicaltrials.org/landing
+2. Tasneem A, et al. (2012). The database for aggregate analysis of ClinicalTrials.gov (AACT) and subsequent regrouping by clinical specialty. *PLoS ONE*. https://doi.org/10.1371/journal.pone.0033677
+3. Turner BE, et al. (2022). Race/ethnicity reporting and representation in US clinical trials: a cohort study. *Lancet Regional Health: Americas*. https://doi.org/10.1016/j.lana.2022.100252
+4. Zhang J, et al. (2022). Twenty-year trends in racial and ethnic enrollment in large diabetes randomized controlled trials. *BMC Medicine*. https://doi.org/10.1186/s12916-022-02501-2
+5. Wexler DJ, et al., GRADE Research Group (2019). Baseline characteristics of randomized participants in the GRADE study. *Diabetes Care*. https://doi.org/10.2337/dc19-0901
+6. Heidari S, et al. (2016). Sex and Gender Equity in Research: rationale for the SAGER guidelines and recommended use. *Research Integrity and Peer Review*. https://doi.org/10.1186/s41073-016-0007-6
+7. Robertson S, Zaragoza H (2009). The Probabilistic Relevance Framework: BM25 and Beyond. https://doi.org/10.1561/1500000019
+8. Tintarev N, Masthoff J (2015). Explaining Recommendations: Design and Evaluation. https://doi.org/10.1007/978-1-4899-7637-6_10
+9. Phillips PJ, et al. (2021). Four Principles of Explainable Artificial Intelligence (NISTIR 8312). https://doi.org/10.6028/NIST.IR.8312
+10. Moran K, Rosala M (2026). Usability Testing 101. Nielsen Norman Group. https://www.nngroup.com/articles/usability-testing-101/
+
+---
+
+# Details for developers
+
+Everything below is reference material: how the data is built, how the site works, and how to update it.
+
+## All commands
+
+Use **Node 24 LTS** (`.nvmrc`; with nvm, run `nvm use`). Packages require Node 22.12 or newer.
 
 ```sh
-npm run typecheck
-npm test -- --run
-npm run build
-npm run preview
+npm ci              # install exact dependency versions
+npm run dev         # local development server
+npm run typecheck   # TypeScript checks
+npm test -- --run   # run all tests once (npm test alone starts watch mode)
+npm run build       # production build into dist/
+npm run preview     # serve the production build locally (not public hosting)
+npm run evaluate    # ranking evaluation (see below)
 ```
-
-The production preview is normally `http://localhost:4173/Exploring-Type-2-Diabetes-Research/`. Preview is local, not public hosting. `npm test` starts Vitest's watch mode. No credentials, database, API key, or extraction step is needed to run the site. On Windows PowerShell, if `npm` is blocked by the script execution policy, use `npm.cmd` (for example `npm.cmd run dev`).
 
 ## Rebuild the dataset (optional)
 
@@ -89,11 +137,9 @@ Pull requests run installation, type checking, tests, and production build in `.
 
 Configuration follows [Vite deployment](https://vite.dev/guide/static-deploy.html). Compatibility was checked against [Vite setup](https://vite.dev/guide/), [React versions](https://react.dev/versions), and [Vitest setup](https://vitest.dev/guide/). The committed lockfile fixes installed versions.
 
-## Maintenance and release limits
+## Updating the archive
 
-Follow the refresh steps in `docs/methodology.md` when updating data. Change the snapshot date only when the data is actually rebuilt from a newer export, run the commands above, and review before merging. If updates stop, the site remains a dated archive of its snapshot; do not imply archived data is current. No update schedule or maintenance commitment has been agreed.
-
-This implementation used AI assistance. The team will supply its course-required public-product disclosure and designated maintenance/grading contact before final public release. Those texts are pending team approval; this README does not substitute for the product disclosure. Human review, merge, and public verification remain release steps. Course submissions and teammate messages are handled separately by the team.
+The site is kept as a dated archive (see the table at the top of this README). If a change is ever necessary, follow the refresh steps in `docs/methodology.md`, change the snapshot date only when the data is actually rebuilt from a newer export, run the commands above, and review before merging. Do not imply archived data is current.
 
 ## Reproduce the evaluation
 
